@@ -1,0 +1,200 @@
+{
+  "name": "@vizin/icons",
+  "style": "vizin-duotone-outline",
+  "framework": "react",
+  "grid": 24,
+  "icons": [
+    {
+      "name": "vizin-home",
+      "label": "Início",
+      "group": "navigation",
+      "tags": [
+        "home",
+        "inicio",
+        "condominio",
+        "casa"
+      ],
+      "component": "VizinHomeIcon"
+    },
+    {
+      "name": "vizin-notices",
+      "label": "Comunicados",
+      "group": "navigation",
+      "tags": [
+        "avisos",
+        "comunicados",
+        "sindico",
+        "megaphone"
+      ],
+      "component": "VizinNoticesIcon"
+    },
+    {
+      "name": "vizin-visitors",
+      "label": "Visitantes",
+      "group": "navigation",
+      "tags": [
+        "visitantes",
+        "portaria",
+        "acesso",
+        "convidado"
+      ],
+      "component": "VizinVisitorsIcon"
+    },
+    {
+      "name": "vizin-reservations",
+      "label": "Reservas",
+      "group": "navigation",
+      "tags": [
+        "reservas",
+        "agenda",
+        "calendario",
+        "espacos"
+      ],
+      "component": "VizinReservationsIcon"
+    },
+    {
+      "name": "vizin-occurrences",
+      "label": "Ocorrências",
+      "group": "navigation",
+      "tags": [
+        "ocorrencias",
+        "chamado",
+        "alerta",
+        "solicitacao"
+      ],
+      "component": "VizinOccurrencesIcon"
+    },
+    {
+      "name": "vizin-packages",
+      "label": "Encomendas",
+      "group": "navigation",
+      "tags": [
+        "encomendas",
+        "portaria",
+        "caixa",
+        "entrega"
+      ],
+      "component": "VizinPackagesIcon"
+    },
+    {
+      "name": "vizin-finance",
+      "label": "Financeiro",
+      "group": "navigation",
+      "tags": [
+        "financeiro",
+        "boleto",
+        "mensalidade",
+        "carteira"
+      ],
+      "component": "VizinFinanceIcon"
+    },
+    {
+      "name": "vizin-profile",
+      "label": "Perfil",
+      "group": "navigation",
+      "tags": [
+        "perfil",
+        "morador",
+        "conta",
+        "apartamento"
+      ],
+      "component": "VizinProfileIcon"
+    },
+    {
+      "name": "vizin-party-hall",
+      "label": "Salão de festas",
+      "group": "spaces",
+      "tags": [
+        "salao",
+        "festa",
+        "evento",
+        "espaco"
+      ],
+      "component": "VizinPartyHallIcon"
+    },
+    {
+      "name": "vizin-barbecue",
+      "label": "Churrasqueira",
+      "group": "spaces",
+      "tags": [
+        "churrasqueira",
+        "grill",
+        "lazer",
+        "fogo"
+      ],
+      "component": "VizinBarbecueIcon"
+    },
+    {
+      "name": "vizin-court",
+      "label": "Quadra",
+      "group": "spaces",
+      "tags": [
+        "quadra",
+        "esporte",
+        "poliesportiva",
+        "lazer"
+      ],
+      "component": "VizinCourtIcon"
+    },
+    {
+      "name": "vizin-gourmet",
+      "label": "Espaço gourmet",
+      "group": "spaces",
+      "tags": [
+        "gourmet",
+        "cozinha",
+        "jantar",
+        "espaco"
+      ],
+      "component": "VizinGourmetIcon"
+    },
+    {
+      "name": "vizin-maintenance",
+      "label": "Manutenção",
+      "group": "operations",
+      "tags": [
+        "manutencao",
+        "reparo",
+        "zelador",
+        "ferramenta"
+      ],
+      "component": "VizinMaintenanceIcon"
+    },
+    {
+      "name": "vizin-boleto",
+      "label": "Boleto",
+      "group": "billing",
+      "tags": [
+        "boleto",
+        "comprovante",
+        "fatura",
+        "recibo"
+      ],
+      "component": "VizinBoletoIcon"
+    },
+    {
+      "name": "vizin-gate-pass",
+      "label": "Portaria",
+      "group": "operations",
+      "tags": [
+        "portaria",
+        "seguranca",
+        "autorizacao",
+        "privacidade"
+      ],
+      "component": "VizinGatePassIcon"
+    },
+    {
+      "name": "vizin-condo",
+      "label": "Condomínio",
+      "group": "operations",
+      "tags": [
+        "condominio",
+        "predio",
+        "bloco",
+        "apartamento"
+      ],
+      "component": "VizinCondoIcon"
+    }
+  ]
+}

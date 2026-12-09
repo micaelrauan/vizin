@@ -1,0 +1,487 @@
+{
+  "package": { "name": "@vizin/icons", "version": "0.2.0" },
+  "framework": "react",
+  "style": "./icon-style.json",
+  "icons": [
+    {
+      "name": "vizin-home",
+      "label": "Início",
+      "group": "navigation",
+      "tags": ["home", "inicio", "condominio", "casa"],
+      "shapes": [
+        {
+          "tone": "line",
+          "type": "path",
+          "d": "M3.5 10.5L12 3.5l8.5 7"
+        },
+        {
+          "tone": "line",
+          "type": "path",
+          "d": "M5.5 9.5V19a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V9.5"
+        },
+        {
+          "tone": "accent",
+          "type": "path",
+          "d": "M9.5 13.5L12 17l2.5-3.5"
+        }
+      ]
+    },
+    {
+      "name": "vizin-notices",
+      "label": "Comunicados",
+      "group": "navigation",
+      "tags": ["avisos", "comunicados", "sindico", "megaphone"],
+      "shapes": [
+        {
+          "tone": "line",
+          "type": "path",
+          "d": "M4 10v4a1.5 1.5 0 0 0 1.5 1.5H8l7.5 3.5V5L8 8.5H5.5A1.5 1.5 0 0 0 4 10z"
+        },
+        {
+          "tone": "accent",
+          "type": "path",
+          "d": "M18.5 8.5a4.5 4.5 0 0 1 0 7"
+        },
+        {
+          "tone": "line",
+          "type": "path",
+          "d": "M7 15.5l1 4.5h2.5l-.8-3.8"
+        }
+      ]
+    },
+    {
+      "name": "vizin-visitors",
+      "label": "Visitantes",
+      "group": "navigation",
+      "tags": ["visitantes", "portaria", "acesso", "convidado"],
+      "shapes": [
+        {
+          "tone": "line",
+          "type": "circle",
+          "cx": 9.5,
+          "cy": 8,
+          "r": 3.5
+        },
+        {
+          "tone": "line",
+          "type": "path",
+          "d": "M3.5 19.5a6 6 0 0 1 12 0"
+        },
+        {
+          "tone": "accent",
+          "type": "path",
+          "d": "M16.5 9.5l1.5 1.5 3-3"
+        },
+        {
+          "tone": "line",
+          "type": "path",
+          "d": "M17 15.5a4.5 4.5 0 0 1 3.5 4"
+        }
+      ]
+    },
+    {
+      "name": "vizin-reservations",
+      "label": "Reservas",
+      "group": "navigation",
+      "tags": ["reservas", "agenda", "calendario", "espacos"],
+      "shapes": [
+        {
+          "tone": "line",
+          "type": "rect",
+          "x": 3.5,
+          "y": 5,
+          "width": 17,
+          "height": 15.5,
+          "rx": 2.5
+        },
+        {
+          "tone": "line",
+          "type": "line",
+          "x1": 8,
+          "y1": 3,
+          "x2": 8,
+          "y2": 6.5
+        },
+        {
+          "tone": "line",
+          "type": "line",
+          "x1": 16,
+          "y1": 3,
+          "x2": 16,
+          "y2": 6.5
+        },
+        {
+          "tone": "line",
+          "type": "line",
+          "x1": 3.5,
+          "y1": 9.5,
+          "x2": 20.5,
+          "y2": 9.5
+        },
+        {
+          "tone": "accent",
+          "type": "path",
+          "d": "M9 15l2 2 4-4"
+        }
+      ]
+    },
+    {
+      "name": "vizin-occurrences",
+      "label": "Ocorrências",
+      "group": "navigation",
+      "tags": ["ocorrencias", "chamado", "alerta", "solicitacao"],
+      "shapes": [
+        {
+          "tone": "line",
+          "type": "path",
+          "d": "M10.7 4.4L3.8 16.8A1.5 1.5 0 0 0 5.1 19h13.8a1.5 1.5 0 0 0 1.3-2.2L13.3 4.4a1.5 1.5 0 0 0-2.6 0z"
+        },
+        {
+          "tone": "accent",
+          "type": "line",
+          "x1": 12,
+          "y1": 9.5,
+          "x2": 12,
+          "y2": 13.5
+        },
+        {
+          "tone": "accent",
+          "type": "circle",
+          "cx": 12,
+          "cy": 16.3,
+          "r": 0.9,
+          "paint": "fill"
+        }
+      ]
+    },
+    {
+      "name": "vizin-packages",
+      "label": "Encomendas",
+      "group": "navigation",
+      "tags": ["encomendas", "portaria", "caixa", "entrega"],
+      "shapes": [
+        {
+          "tone": "line",
+          "type": "path",
+          "d": "M12 3.2L4.2 7.5v9L12 20.8l7.8-4.3v-9L12 3.2z"
+        },
+        {
+          "tone": "line",
+          "type": "path",
+          "d": "M4.2 7.5L12 11.8l7.8-4.3"
+        },
+        {
+          "tone": "line",
+          "type": "line",
+          "x1": 12,
+          "y1": 11.8,
+          "x2": 12,
+          "y2": 20.8
+        },
+        {
+          "tone": "accent",
+          "type": "path",
+          "d": "M8 5.4l7.8 4.3"
+        }
+      ]
+    },
+    {
+      "name": "vizin-finance",
+      "label": "Financeiro",
+      "group": "navigation",
+      "tags": ["financeiro", "boleto", "mensalidade", "carteira"],
+      "shapes": [
+        {
+          "tone": "line",
+          "type": "rect",
+          "x": 3.5,
+          "y": 5.5,
+          "width": 17,
+          "height": 14,
+          "rx": 2.5
+        },
+        {
+          "tone": "line",
+          "type": "path",
+          "d": "M3.5 9.5h17"
+        },
+        {
+          "tone": "accent",
+          "type": "path",
+          "d": "M14.5 13.5h6v3h-6a1.5 1.5 0 0 1 0-3z"
+        }
+      ]
+    },
+    {
+      "name": "vizin-profile",
+      "label": "Perfil",
+      "group": "navigation",
+      "tags": ["perfil", "morador", "conta", "apartamento"],
+      "shapes": [
+        {
+          "tone": "line",
+          "type": "circle",
+          "cx": 12,
+          "cy": 8,
+          "r": 3.8
+        },
+        {
+          "tone": "line",
+          "type": "path",
+          "d": "M4.8 20a7.2 7.2 0 0 1 14.4 0"
+        },
+        {
+          "tone": "accent",
+          "type": "path",
+          "d": "M9.8 15.5L12 18l2.2-2.5"
+        }
+      ]
+    },
+    {
+      "name": "vizin-party-hall",
+      "label": "Salão de festas",
+      "group": "spaces",
+      "tags": ["salao", "festa", "evento", "espaco"],
+      "shapes": [
+        {
+          "tone": "line",
+          "type": "path",
+          "d": "M4.5 19.5l4-11 7 7-11 4z"
+        },
+        {
+          "tone": "accent",
+          "type": "path",
+          "d": "M13 5.5l1.5 1.5"
+        },
+        {
+          "tone": "accent",
+          "type": "path",
+          "d": "M17.5 4.5v2.5"
+        },
+        {
+          "tone": "accent",
+          "type": "path",
+          "d": "M17 10.5l2.5-.5"
+        }
+      ]
+    },
+    {
+      "name": "vizin-barbecue",
+      "label": "Churrasqueira",
+      "group": "spaces",
+      "tags": ["churrasqueira", "grill", "lazer", "fogo"],
+      "shapes": [
+        {
+          "tone": "line",
+          "type": "path",
+          "d": "M4.5 11.5h15a7.5 7.5 0 0 1-15 0z"
+        },
+        {
+          "tone": "line",
+          "type": "line",
+          "x1": 7.5,
+          "y1": 16.5,
+          "x2": 6,
+          "y2": 20.5
+        },
+        {
+          "tone": "line",
+          "type": "line",
+          "x1": 16.5,
+          "y1": 16.5,
+          "x2": 18,
+          "y2": 20.5
+        },
+        {
+          "tone": "accent",
+          "type": "path",
+          "d": "M9 4.5c0 1.5 1.5 2 1.5 3.5"
+        },
+        {
+          "tone": "accent",
+          "type": "path",
+          "d": "M14.5 4.5c0 1.5 1.5 2 1.5 3.5"
+        }
+      ]
+    },
+    {
+      "name": "vizin-court",
+      "label": "Quadra",
+      "group": "spaces",
+      "tags": ["quadra", "esporte", "poliesportiva", "lazer"],
+      "shapes": [
+        {
+          "tone": "line",
+          "type": "rect",
+          "x": 3.5,
+          "y": 5.5,
+          "width": 17,
+          "height": 13,
+          "rx": 2
+        },
+        {
+          "tone": "line",
+          "type": "line",
+          "x1": 12,
+          "y1": 5.5,
+          "x2": 12,
+          "y2": 18.5
+        },
+        {
+          "tone": "accent",
+          "type": "circle",
+          "cx": 12,
+          "cy": 12,
+          "r": 2.8
+        }
+      ]
+    },
+    {
+      "name": "vizin-gourmet",
+      "label": "Espaço gourmet",
+      "group": "spaces",
+      "tags": ["gourmet", "cozinha", "jantar", "espaco"],
+      "shapes": [
+        {
+          "tone": "line",
+          "type": "path",
+          "d": "M4.5 16.5h15"
+        },
+        {
+          "tone": "line",
+          "type": "path",
+          "d": "M6 16.5a6 6 0 0 1 12 0"
+        },
+        {
+          "tone": "accent",
+          "type": "line",
+          "x1": 12,
+          "y1": 7.5,
+          "x2": 12,
+          "y2": 10.5
+        },
+        {
+          "tone": "accent",
+          "type": "line",
+          "x1": 10.5,
+          "y1": 7.5,
+          "x2": 13.5,
+          "y2": 7.5
+        }
+      ]
+    },
+    {
+      "name": "vizin-maintenance",
+      "label": "Manutenção",
+      "group": "operations",
+      "tags": ["manutencao", "reparo", "zelador", "ferramenta"],
+      "shapes": [
+        {
+          "tone": "line",
+          "type": "path",
+          "d": "M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.3 5.3a1.5 1.5 0 0 0 2.1 2.1l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.1-2.1 2.3-2.3z"
+        },
+        {
+          "tone": "accent",
+          "type": "circle",
+          "cx": 17.5,
+          "cy": 17.5,
+          "r": 2.2
+        }
+      ]
+    },
+    {
+      "name": "vizin-boleto",
+      "label": "Boleto",
+      "group": "billing",
+      "tags": ["boleto", "comprovante", "fatura", "recibo"],
+      "shapes": [
+        {
+          "tone": "line",
+          "type": "path",
+          "d": "M6 3.5h12v17l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5v-17z"
+        },
+        {
+          "tone": "accent",
+          "type": "line",
+          "x1": 9,
+          "y1": 8.5,
+          "x2": 15,
+          "y2": 8.5
+        },
+        {
+          "tone": "accent",
+          "type": "line",
+          "x1": 9,
+          "y1": 12.5,
+          "x2": 13.5,
+          "y2": 12.5
+        }
+      ]
+    },
+    {
+      "name": "vizin-gate-pass",
+      "label": "Portaria",
+      "group": "operations",
+      "tags": ["portaria", "seguranca", "autorizacao", "privacidade"],
+      "shapes": [
+        {
+          "tone": "line",
+          "type": "path",
+          "d": "M12 3.5l7 2.8v5.2c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6.3l7-2.8z"
+        },
+        {
+          "tone": "accent",
+          "type": "path",
+          "d": "M9 12l2 2 4-4"
+        }
+      ]
+    },
+    {
+      "name": "vizin-condo",
+      "label": "Condomínio",
+      "group": "operations",
+      "tags": ["condominio", "predio", "bloco", "apartamento"],
+      "shapes": [
+        {
+          "tone": "line",
+          "type": "rect",
+          "x": 4.5,
+          "y": 4,
+          "width": 9.5,
+          "height": 16.5,
+          "rx": 1.5
+        },
+        {
+          "tone": "line",
+          "type": "path",
+          "d": "M14 9h4.5a1 1 0 0 1 1 1v10.5H14"
+        },
+        {
+          "tone": "accent",
+          "type": "line",
+          "x1": 8,
+          "y1": 8,
+          "x2": 10.5,
+          "y2": 8
+        },
+        {
+          "tone": "accent",
+          "type": "line",
+          "x1": 8,
+          "y1": 12,
+          "x2": 10.5,
+          "y2": 12
+        },
+        {
+          "tone": "accent",
+          "type": "line",
+          "x1": 8,
+          "y1": 16,
+          "x2": 10.5,
+          "y2": 16
+        }
+      ]
+    }
+  ]
+}

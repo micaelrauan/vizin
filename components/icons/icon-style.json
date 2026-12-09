@@ -1,0 +1,81 @@
+{
+  "name": "vizin-duotone-outline",
+  "grid": 24,
+  "live": 20,
+  "paint": "stroke",
+  "prefix": "vz",
+  "stroke": {
+    "width": 2,
+    "linecap": "round",
+    "linejoin": "round"
+  },
+  "radius": {
+    "outer": 2.5,
+    "inner": 1
+  },
+  "tones": {
+    "line": {
+      "fallback": "currentColor",
+      "fallbackOpacity": 1
+    },
+    "accent": {
+      "fallback": "#35A879",
+      "fallbackOpacity": 1
+    }
+  },
+  "palette": {
+    "light": {
+      "default": {
+        "line": { "hex": "#78847C", "token": "--vizin-muted" },
+        "accent": { "hex": "#35A879", "token": "--vizin-vibrant" }
+      },
+      "hover": {
+        "line": { "hex": "#202923", "token": "--vizin-text" },
+        "accent": { "hex": "#35A879", "token": "--vizin-vibrant" }
+      },
+      "active": {
+        "line": { "hex": "#174D3A", "token": "--vizin-primary" },
+        "accent": { "hex": "#35A879", "token": "--vizin-vibrant" }
+      },
+      "disabled": {
+        "line": "#B5BEB7",
+        "accent": "#A7D7C2"
+      }
+    }
+  },
+  "sizes": [16, 20, 24],
+  "darkMode": "class",
+  "rendering": "geometricPrecision",
+  "primaryCheck": true,
+  "context": {
+    "font": "Manrope, 'Plus Jakarta Sans', sans-serif",
+    "radius": 12,
+    "brand": "#174D3A",
+    "onBrand": "#FFFFFF",
+    "surface": "#FFFFFF",
+    "sidebar": "#F7F9F7",
+    "text": "#202923",
+    "border": "#E5EBE6",
+    "surfaceDark": "#103629",
+    "sidebarDark": "#0B241B",
+    "textDark": "#F7F9F7",
+    "borderDark": "#1E5843"
+  },
+  "rationale": [
+    {
+      "decision": "24 grid, 20 live area, stroke width 2, round caps/joins",
+      "because": "Matches lucide-react default strokeWidth=2 and round geometry so custom VIZIN icons sit seamlessly beside generic UI icons",
+      "source": "package.json:18"
+    },
+    {
+      "decision": "Two-tone stroke pairing: primary line (currentColor) + vibrant emerald accent (#35A879)",
+      "because": "Mirrors the VIZIN brand emblem (dark/white V + #35A879 roof chevron) to give domain icons unmistakable focal emphasis",
+      "source": "app/globals.css:8"
+    },
+    {
+      "decision": "outer radius 2.5, inner radius 1",
+      "because": "UI uses rounded-xl (12 px) and rounded-2xl (16 px) cards; ~0.2x on a 24 grid keeps corners soft",
+      "source": "app/globals.css:10"
+    }
+  ]
+}
