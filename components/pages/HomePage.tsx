@@ -32,9 +32,37 @@ export function HomePage({ onOpenNotifications }: HomePageProps) {
     occurrences,
     setActiveRoute,
     markNoticeRead,
+    dataLoading,
+    dataError,
+    refetch,
   } = useVizinSupabase();
 
   const [selectedNotice, setSelectedNotice] = useState<NoticeItem | null>(null);
+
+  if (dataLoading) {
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3">
+        <p className="text-sm text-[#78847C]">Carregando dados do condomínio…</p>
+      </div>
+    );
+  }
+
+  if (dataError) {
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3 p-6 text-center">
+        <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-3">
+          {dataError}
+        </p>
+        <button
+          type="button"
+          onClick={() => refetch()}
+          className="min-h-[44px] px-4 py-2 rounded-xl border border-[#174D3A] text-[#174D3A] font-semibold hover:bg-[#E8F3EC] cursor-pointer"
+        >
+          Tentar novamente
+        </button>
+      </div>
+    );
+  }
 
   const unreadNoticesCount = notices.filter((n) => !n.read).length;
   const pendingPackagesCount = packages.filter((p) => p.status === 'Aguardando').length;

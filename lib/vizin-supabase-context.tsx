@@ -13,12 +13,14 @@ import {
   signUp,
   signOut,
   getProfile,
+  getMyCondominium,
   updateProfile,
   updateProfileRole,
   listNotices,
   publishNotice,
   deleteNotice,
   markNoticeRead,
+  resetPassword,
   listVisitors,
   addVisitor,
   validateVisitorCode,
@@ -78,10 +80,14 @@ interface VizinSupabaseContextValue {
   invoices: any[];
   notificationPrefs: NotificationPrefs;
   privacyPrefs: PrivacyPrefs;
+  dataLoading: boolean;
+  dataError: string | null;
+  authUserId: string | null;
   toastMessage: string | null;
   // Login não aceita role como parâmetro confiável. O role vem do banco de dados.
   login: (email: string, password: string) => Promise<void>;
   signup: (data: any) => Promise<void>;
+  resetPassword: (email: string) => Promise<void>;
   logout: () => Promise<void>;
   // switchRole restrito: apenas permite voltar para 'Moradora' via UI.
   // Para Portaria ou Síndico, requer procedimento administrativo autorizado.
@@ -130,6 +136,11 @@ export function VizinSupabaseProvider({ children }: { children: React.ReactNode 
 
   const [user, setUser] = useState<ResidentUser>(defaultUser);
   const [profileLoaded, setProfileLoaded] = useState(false);
+  // id do usuário autenticado (usado para calcular isOwn das reservas)
+  const [authUserId, setAuthUserId] = useState<string | null>(null);
+  // Estado de carga/erro da carga inicial de dados (evita tela vazia silenciosa)
+  const [dataLoading, setDataLoading] = useState(true);
+  const [dataError, setDataError] = useState<string | null>(null);
 
   const [notices, setNotices] = useState<NoticeItem[]>([]);
   const [visitors, setVisitors] = useState<VisitorItem[]>([]);
@@ -162,7 +173,9 @@ export function VizinSupabaseProvider({ children }: { children: React.ReactNode 
     email: profile.email,
     cpf: profile.cpf || '',
     phone: profile.phone || '',
-    condominium: profile.condominium_id ? 'Residencial Jardim' : '',
+    // Nome do condomínio já vem preenchido por loadProfile (getMyCondominium);
+    // aqui só caímos no fallback se essa carga falhar.
+    condominium: profile.condominium_name || '',
     block: profile.block || '',
     apartment: profile.apartment || '',
     role: mapRole(profile.role),
@@ -177,7 +190,7 @@ export function VizinSupabaseProvider({ children }: { children: React.ReactNode 
     summary: n.summary,
     fullText: n.full_text,
     important: n.important,
-    read: false,
+    read: Boolean(n.read),
   });
 
   const mapVisitorToItem = (v: any): VisitorItem => ({
@@ -201,8 +214,9 @@ export function VizinSupabaseProvider({ children }: { children: React.ReactNode 
     month: r.month,
     day: r.day,
     shift: r.shift as ShiftOption,
-    residentName: `Apto ${r.resident_id}`,
-    isOwn: true,
+    // Nome/apartamento reais dependem do join em profiles que o backend adicionará a listReservations.
+    residentName: (r as any).residentName || (r as any).resident_name || r.apartment || `Apto ${r.resident_id}`,
+    isOwn: r.resident_id === authUserId,
   });
 
   const mapOccurrenceToItem = (o: any): OccurrenceItem => ({
@@ -242,17 +256,29 @@ export function VizinSupabaseProvider({ children }: { children: React.ReactNode 
     try {
       const profile = await getProfile(userId);
       if (profile) {
-        setUser(mapProfileToUser(profile));
+        // Nome real do condomínio vem da tabela condominiums (getMyCondominium);
+        // se falhar, mantém o que o profile trouxer como fallback.
+        let condominiumName = profile.condominium_name || '';
+        try {
+          const condo = await getMyCondominium();
+          if (condo?.name) condominiumName = condo.name;
+        } catch {
+          // Mantém o fallback do profile
+        }
+        setUser(mapProfileToUser({ ...profile, condominium_name: condominiumName }));
         setIsAuthenticated(true);
+        setAuthUserId(userId);
       }
     } catch {
-      // Ignore
+      showToast('Não foi possível carregar seu perfil. Verifique sua conexão.');
     } finally {
       setProfileLoaded(true);
     }
-  }, []);
+  }, [showToast]);
 
   const loadAllData = useCallback(async (userId: string) => {
+    setDataLoading(true);
+    setDataError(null);
     try {
       const [noticesRes, visitorsRes, reservationsRes, occurrencesRes, packagesRes, invoicesRes] =
         await Promise.all([
@@ -270,8 +296,10 @@ export function VizinSupabaseProvider({ children }: { children: React.ReactNode 
       setOccurrences(occurrencesRes.map(mapOccurrenceToItem));
       setPackages(packagesRes.map(mapPackageToItem));
       setInvoices(invoicesRes);
-    } catch {
-      // Ignore errors on initial load
+    } catch (err: any) {
+      setDataError(err.message || 'Erro ao carregar os dados do condomínio.');
+    } finally {
+      setDataLoading(false);
     }
   }, []);
 
@@ -306,6 +334,11 @@ export function VizinSupabaseProvider({ children }: { children: React.ReactNode 
 
       const { data: authListener } = supabase.auth.onAuthStateChange(async (_event: any, session: any) => {
         if (!mounted) return;
+
+        if (_event === 'PASSWORD_RECOVERY') {
+          showToast('Link de recuperação de senha recebido. Defina uma nova senha.');
+          return;
+        }
 
         if (session?.user) {
           setIsAuthenticated(true);
@@ -347,7 +380,7 @@ export function VizinSupabaseProvider({ children }: { children: React.ReactNode 
     return () => {
       mounted = false;
     };
-  }, [loadProfile, loadAllData, loadPrefs]);
+  }, [loadProfile, loadAllData, loadPrefs, showToast]);
 
   const handleLogin = useCallback(async (email: string, password: string) => {
     // O role NÃO é passado como parâmetro confiável.
@@ -367,6 +400,10 @@ export function VizinSupabaseProvider({ children }: { children: React.ReactNode 
       apartment: data.apartment,
     });
   }, []);
+
+  const handleResetPassword = useCallback(async (email: string) => {
+    await resetPassword(email);
+  }, [resetPassword]);
 
   const handleLogout = useCallback(async () => {
     await signOut();
@@ -427,7 +464,9 @@ export function VizinSupabaseProvider({ children }: { children: React.ReactNode 
     const supabase = getSupabaseBrowserClient();
     supabase.auth.getUser().then(({ data }: { data: { user: any } | null }) => {
       if (data?.user) {
-        markNoticeRead(id, data.user.id).catch(() => {});
+        markNoticeRead(id, data.user.id).catch((err: any) =>
+          showToast(err.message || 'Erro ao marcar comunicado como lido.')
+        );
       }
     });
   }, []);
@@ -440,19 +479,19 @@ export function VizinSupabaseProvider({ children }: { children: React.ReactNode 
           listNotices().then(setNotices);
         }
       });
-    }).catch(() => {});
+    }).catch((err: any) => showToast(err.message || 'Erro ao publicar comunicado.'));
   }, []);
 
   const handleDeleteNotice = useCallback((id: string) => {
     deleteNotice(id).then(() => {
       setNotices(prev => prev.filter(n => n.id !== id));
-    }).catch(() => {});
+    }).catch((err: any) => showToast(err.message || 'Erro ao excluir comunicado.'));
   }, []);
 
   const handleAddVisitor = useCallback((payload: any) => {
     addVisitor(payload).then(() => {
       handleRefetch();
-    }).catch(() => {});
+    }).catch((err: any) => showToast(err.message || 'Erro ao adicionar visitante.'));
   }, []);
 
   const handleValidateVisitorCode = useCallback(async (code: string) => {
@@ -472,13 +511,13 @@ export function VizinSupabaseProvider({ children }: { children: React.ReactNode 
       setVisitors(prev =>
         prev.map(v => (v.id === id ? { ...v, status: 'Concluída' } : v))
       );
-    }).catch(() => {});
+    }).catch((err: any) => showToast(err.message || 'Erro ao marcar visitante como chegado.'));
   }, []);
 
   const handleCancelVisitor = useCallback((id: string) => {
     cancelVisitor(id).then(() => {
       setVisitors(prev => prev.filter(v => v.id !== id));
-    }).catch(() => {});
+    }).catch((err: any) => showToast(err.message || 'Erro ao cancelar visitante.'));
   }, []);
 
   const handleCreateReservation = useCallback(async (payload: any) => {
@@ -500,19 +539,19 @@ export function VizinSupabaseProvider({ children }: { children: React.ReactNode 
   const handleAddOccurrence = useCallback((payload: any) => {
     addOccurrence(payload).then(() => {
       handleRefetch();
-    }).catch(() => {});
+    }).catch((err: any) => showToast(err.message || 'Erro ao adicionar ocorrência.'));
   }, []);
 
   const handleUpdateOccurrence = useCallback((id: string, payload: any) => {
     updateOccurrence(id, payload).then(() => {
       handleRefetch();
-    }).catch(() => {});
+    }).catch((err: any) => showToast(err.message || 'Erro ao atualizar ocorrência.'));
   }, []);
 
   const handleAddPackage = useCallback((payload: any) => {
     addPackage(payload).then(() => {
       handleRefetch();
-    }).catch(() => {});
+    }).catch((err: any) => showToast(err.message || 'Erro ao adicionar encomenda.'));
   }, []);
 
   const handleConfirmPackagePickup = useCallback((id: string) => {
@@ -520,20 +559,28 @@ export function VizinSupabaseProvider({ children }: { children: React.ReactNode 
       setPackages(prev =>
         prev.map(p => (p.id === id ? { ...p, status: 'Retirada' } : p))
       );
-    }).catch(() => {});
+    }).catch((err: any) => showToast(err.message || 'Erro ao confirmar retirada da encomenda.'));
   }, []);
 
   const handlePayInvoice = useCallback(async (id: string) => {
     // Apenas síndico pode confirmar pagamento. A função payInvoice já valida isso.
-    await payInvoice(id);
-    setInvoices(prev =>
-      prev.map(inv => (inv.id === id ? { ...inv, status: 'Pago' } : inv))
-    );
+    try {
+      await payInvoice(id);
+      setInvoices(prev =>
+        prev.map(inv => (inv.id === id ? { ...inv, status: 'Pago' } : inv))
+      );
+    } catch (err: any) {
+      showToast(err.message || 'Erro ao confirmar pagamento da fatura.');
+    }
   }, []);
 
   const handleUpdateInvoiceStatus = useCallback(async (id: string, status: string) => {
-    await updateInvoiceStatus(id, status as any);
-    handleRefetch();
+    try {
+      await updateInvoiceStatus(id, status as any);
+      handleRefetch();
+    } catch (err: any) {
+      showToast(err.message || 'Erro ao atualizar status da fatura.');
+    }
   }, []);
 
   const handleSetNotificationPrefs = useCallback(async (prefs: NotificationPrefs) => {
@@ -579,9 +626,13 @@ export function VizinSupabaseProvider({ children }: { children: React.ReactNode 
     invoices,
     notificationPrefs,
     privacyPrefs,
+    dataLoading,
+    dataError,
+    authUserId,
     toastMessage,
     login: handleLogin,
     signup: handleSignup,
+    resetPassword: handleResetPassword,
     logout: handleLogout,
     switchRole: handleSwitchRole,
     updateUserProfile: handleUpdateProfile,

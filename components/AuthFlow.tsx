@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
@@ -16,6 +16,7 @@ import { VizinCondoIcon, VizinGatePassIcon } from '@/components/icons/src';
 import { useVizinSupabase } from '@/lib/vizin-supabase-context';
 import { VizinLogo } from './VizinLogo';
 import { PWAInstallButton } from './PWAInstallButton';
+import { LandingPage } from './LandingPage';
 
 function formatCpf(value: string): string {
   const digits = value.replace(/\D/g, '').slice(0, 11);
@@ -33,35 +34,58 @@ function formatPhone(value: string): string {
 }
 
 export function AuthFlow() {
-  const { authScreen, setAuthScreen, login, signup, showToast } = useVizinSupabase();
+  const { authScreen, setAuthScreen, login, signup, resetPassword, showToast } = useVizinSupabase();
 
   // Login state
-  const [loginEmail, setLoginEmail] = useState('mel@email.com');
-  const [loginPassword, setLoginPassword] = useState('12345678');
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
   const [showLoginPass, setShowLoginPass] = useState(false);
   const [loginError, setLoginError] = useState('');
 
   // Forgot password modal
   const [forgotOpen, setForgotOpen] = useState(false);
-  const [forgotEmail, setForgotEmail] = useState('mel@email.com');
+  const [forgotEmail, setForgotEmail] = useState('');
   const [forgotSent, setForgotSent] = useState(false);
   const [forgotLoading, setForgotLoading] = useState(false);
+  const [forgotError, setForgotError] = useState('');
 
   // Signup state
-  const [name, setName] = useState('Ana Mel Pereira');
-  const [email, setEmail] = useState('mel@email.com');
-  const [cpf, setCpf] = useState('000.000.000-00');
-  const [phone, setPhone] = useState('(85) 90000-0000');
-  const [condominium, setCondominium] = useState('Residencial Jardim');
-  const [block, setBlock] = useState('A');
-  const [apartment, setApartment] = useState('203');
-  const [signupPassword, setSignupPassword] = useState('12345678');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [cpf, setCpf] = useState('');
+  const [phone, setPhone] = useState('');
+  const [condominium, setCondominium] = useState('');
+  const [block, setBlock] = useState('');
+  const [apartment, setApartment] = useState('');
+  const [signupPassword, setSignupPassword] = useState('');
   const [showSignupPass, setShowSignupPass] = useState(false);
   const [signupError, setSignupError] = useState('');
 
-  // Splash não mostra nada; landing/login/signup mostram o formulário de auth
+  const forgotTriggerRef = useRef<HTMLButtonElement>(null);
+  const forgotCloseRef = useRef<HTMLButtonElement>(null);
+  const forgotDialogRef = useRef<HTMLDivElement>(null);
+
+  // Modal acessível: fecha com Esc, move o foco ao abrir e devolve ao fechar
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setForgotOpen(false);
+    };
+    document.addEventListener('keydown', handleKey);
+
+    if (forgotOpen) {
+      forgotCloseRef.current?.focus();
+    } else {
+      forgotTriggerRef.current?.focus();
+    }
+
+    return () => {
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [forgotOpen]);
+
+  // Splash renderiza a página de apresentação (evita flash branco inicial)
   if (authScreen === 'splash') {
-    return null;
+    return <LandingPage />;
   }
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
@@ -86,9 +110,9 @@ export function AuthFlow() {
       !condominium.trim() ||
       !block.trim() ||
       !apartment.trim() ||
-      signupPassword.length < 4
+      signupPassword.length < 8
     ) {
-      setSignupError('Preencha todos os campos e defina uma senha com ao menos 4 caracteres.');
+      setSignupError('Preencha todos os campos e defina uma senha com ao menos 8 caracteres.');
       return;
     }
     setSignupError('');
@@ -115,19 +139,11 @@ export function AuthFlow() {
     if (!forgotEmail.trim()) return;
     setForgotLoading(true);
     try {
-      await signup && signup; // signup não é usado aqui; usamos resetPassword via contexto
-      // Chamar a função real de recuperação de senha do Supabase
-      const supabase = (window as any).supabase;
-      if (supabase) {
-        const { error } = await supabase.auth.resetPasswordForEmail(forgotEmail.trim(), {
-          redirectTo: `${window.location.origin}/reset-password`,
-        });
-        if (error) throw error;
-      }
+      await resetPassword(forgotEmail.trim());
       setForgotSent(true);
       showToast(`Instruções enviadas para ${forgotEmail}`);
     } catch (err: any) {
-      setLoginError(err.message || 'Erro ao enviar link de recuperação. Tente novamente.');
+      setForgotError(err.message || 'Erro ao enviar link de recuperação. Tente novamente.');
     } finally {
       setForgotLoading(false);
     }
@@ -276,8 +292,10 @@ export function AuthFlow() {
                   <div className="flex justify-end">
                     <button
                       type="button"
+                      ref={forgotTriggerRef}
                       onClick={() => {
                         setForgotSent(false);
+                        setForgotError('');
                         setForgotEmail(loginEmail);
                         setForgotOpen(true);
                       }}
@@ -533,6 +551,11 @@ export function AuthFlow() {
               exit={{ y: 24, opacity: 0 }}
               transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
               onClick={(e: React.MouseEvent) => e.stopPropagation()}
+              ref={forgotDialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="forgot-dialog-title"
+              tabIndex={-1}
               className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 border border-[#E5EBE6] shadow-xl max-h-[88dvh] overflow-y-auto"
             >
               <div
@@ -544,12 +567,13 @@ export function AuthFlow() {
                   <div className="w-10 h-10 rounded-xl bg-[#E8F3EC] flex items-center justify-center text-[#174D3A]">
                     <KeyRound className="w-5 h-5" />
                   </div>
-                  <h2 className="font-display text-lg font-bold text-[#202923]">
+                  <h2 id="forgot-dialog-title" className="font-display text-lg font-bold text-[#202923]">
                     Recuperar senha
                   </h2>
                 </div>
                 <button
                   type="button"
+                  ref={forgotCloseRef}
                   onClick={() => setForgotOpen(false)}
                   aria-label="Fechar"
                   className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#78847C] hover:bg-[#F7F9F7]"
@@ -576,34 +600,41 @@ export function AuthFlow() {
                   </button>
                 </div>
               ) : (
-                <form onSubmit={handleForgotSubmit} className="space-y-4">
-                  <p className="text-sm text-[#78847C]">
-                    Informe o e-mail cadastrado na administração do condomínio para receber o link de recuperação.
-                  </p>
-                  <div>
-                    <label
-                      htmlFor="forgot-email"
-                      className="block text-sm font-semibold text-[#202923] mb-1.5"
+                <>
+                  {forgotError && (
+                    <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5">
+                      {forgotError}
+                    </p>
+                  )}
+                  <form onSubmit={handleForgotSubmit} className="space-y-4">
+                    <p className="text-sm text-[#78847C]">
+                      Informe o e-mail cadastrado na administração do condomínio para receber o link de recuperação.
+                    </p>
+                    <div>
+                      <label
+                        htmlFor="forgot-email"
+                        className="block text-sm font-semibold text-[#202923] mb-1.5"
+                      >
+                        E-mail
+                      </label>
+                      <input
+                        id="forgot-email"
+                        type="email"
+                        required
+                        value={forgotEmail}
+                        onChange={(e) => setForgotEmail(e.target.value)}
+                        className="w-full h-11 px-4 rounded-xl bg-[#F7F9F7] border border-[#E5EBE6] text-sm text-[#202923] focus:outline-none focus:border-[#174D3A]"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={forgotLoading}
+                      className="w-full h-11 rounded-xl bg-[#174D3A] hover:bg-[#103629] text-white text-sm font-semibold transition-colors"
                     >
-                      E-mail
-                    </label>
-                    <input
-                      id="forgot-email"
-                      type="email"
-                      required
-                      value={forgotEmail}
-                      onChange={(e) => setForgotEmail(e.target.value)}
-                      className="w-full h-11 px-4 rounded-xl bg-[#F7F9F7] border border-[#E5EBE6] text-sm text-[#202923] focus:outline-none focus:border-[#174D3A]"
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    disabled={forgotLoading}
-                    className="w-full h-11 rounded-xl bg-[#174D3A] hover:bg-[#103629] text-white text-sm font-semibold transition-colors"
-                  >
-                    {forgotLoading ? 'Enviando...' : 'Enviar link de recuperação'}
-                  </button>
-                </form>
+                      {forgotLoading ? 'Enviando...' : 'Enviar link de recuperação'}
+                    </button>
+                  </form>
+                </>
               )}
             </motion.div>
           </motion.div>

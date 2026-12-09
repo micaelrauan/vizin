@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
@@ -90,6 +90,27 @@ export function AppShell() {
   } = useVizinSupabase();
 
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const lastFocusedRef = useRef<HTMLElement | null>(null);
+
+  // Gaveta acessível: fecha com Esc, foco na gaveta ao abrir e devolve ao fechar
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setNotificationsOpen(false);
+    };
+    document.addEventListener('keydown', handleKey);
+
+    if (notificationsOpen) {
+      lastFocusedRef.current = document.activeElement as HTMLElement | null;
+      drawerRef.current?.focus();
+    } else {
+      lastFocusedRef.current?.focus();
+    }
+
+    return () => {
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [notificationsOpen]);
 
   const pendingPackages = packages.filter((p) => p.status === 'Aguardando');
   const pendingVisitors = visitors.filter((v) => v.status === 'Aguardando');
@@ -231,12 +252,12 @@ export function AppShell() {
                 {user.role === 'Portaria'
                   ? 'Portaria Central'
                   : user.role === 'Síndico'
-                    ? 'Carlos Mendes'
+                    ? user.name || 'Síndico'
                     : user.name}
               </p>
               <p className="text-xs text-[#78847C] truncate">
                 {user.role === 'Portaria'
-                  ? 'Guarita 01 · Portaria'
+                  ? 'Portaria'
                   : user.role === 'Síndico'
                     ? 'Administração · Síndico'
                     : `Bloco ${user.block} · Apto ${user.apartment}`}
@@ -280,7 +301,7 @@ export function AppShell() {
       {/* Mobile Fixed Bottom Navigation (5 Tabs matching PDF) */}
       <nav
         aria-label="Navegação inferior"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E5EBE6] px-1.5 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] grid grid-cols-5 items-center"
+        className={`lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E5EBE6] px-1.5 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] grid grid-cols-${mobileTabs.length} items-center`}
       >
         {mobileTabs.map((tab) => {
           const Icon = tab.icon;
@@ -333,6 +354,11 @@ export function AppShell() {
               exit={{ y: 24, opacity: 0 }}
               transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
               onClick={(e: React.MouseEvent) => e.stopPropagation()}
+              ref={drawerRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="drawer-dialog-title"
+              tabIndex={-1}
               className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 border border-[#E5EBE6] shadow-xl max-h-[85dvh] overflow-y-auto"
             >
               <div
@@ -344,7 +370,7 @@ export function AppShell() {
                   <div className="w-9 h-9 rounded-full bg-[#E8F3EC] text-[#174D3A] flex items-center justify-center">
                     <Bell className="w-4 h-4" />
                   </div>
-                  <h3 className="font-display text-lg font-bold text-[#202923]">
+                  <h3 id="drawer-dialog-title" className="font-display text-lg font-bold text-[#202923]">
                     Central de avisos
                   </h3>
                 </div>
