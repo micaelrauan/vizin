@@ -6,9 +6,9 @@ Aplicação completa para gestão de condomínios residenciais, conectando morad
 
 O VIZIN é uma aplicação full stack que permite:
 
-- **Moradores**: visualizar comunicados, reservar espaços comuns, registrar visitantes, acompanhar ocorrências, consultar encomendas e pagar boletos.
+- **Moradores**: visualizar comunicados, reservar espaços comuns, registrar visitantes, acompanhar ocorrências, consultar encomendas e consultar boletos (o registro de pagamento de boletos é administrativo, feito pelo síndico).
 - **Portaria**: validar códigos de visitantes, registrar encomendas, controlar entradas e saídas.
-- **Síndico**: publicar comunicados, gerenciar ocorrências, acompanhar reservas e visualizar indicadores operacionais.
+- **Síndico**: publicar comunicados, gerenciar ocorrências, acompanhar reservas, registrar boletos/mensalidades (registro administrativo) e visualizar indicadores operacionais.
 
 ## 🛠️ Stack Tecnológica
 
@@ -24,6 +24,8 @@ O VIZIN é uma aplicação full stack que permite:
 
 ```
 vizin/
+├── .github/                # Workflows de CI/CD (GitHub Actions)
+├── docs/                   # Documentação (deploy na Hostinger, guias)
 ├── app/                    # Next.js App Router (pages, layout, metadata)
 ├── components/             # Componentes React (páginas, UI compartilhada)
 │   ├── pages/              # Páginas da aplicação
@@ -41,10 +43,15 @@ vizin/
 │   ├── migrations/         # Migrations SQL versionadas (001-010)
 │   └── seed.sql            # Dados iniciais (seed)
 ├── types/                  # Declarações de tipo globais
-├── .env.example            # Exemplo de variáveis de ambiente
+├── .env.example            # Exemplo de variáveis de ambiente (somente valores demonstrativos)
+├── .eslintrc.json / eslint.config.mjs   # Configuração do ESLint
+├── .gitignore              # Arquivos ignorados pelo Git
+├── next-env.d.ts           # Declarações de tipo do Next.js
 ├── next.config.ts          # Configuração Next.js
-├── tsconfig.json           # Configuração TypeScript
-└── package.json            # Dependências e scripts
+├── postcss.config.mjs      # Configuração PostCSS/Tailwind
+├── package.json            # Dependências e scripts
+├── package-lock.json       # Lockfile de dependências
+└── tsconfig.json           # Configuração TypeScript
 ```
 
 ## 🚀 Pré-requisitos
@@ -163,26 +170,35 @@ O VIZIN é uma Progressive Web App:
 - Funciona offline (cache de assets estáticos)
 - Ícones e splash screen configurados
 
-## 🚀 Deploy
+## 🚀 Deploy (Hostinger — Node.js Web App)
 
-### Vercel (recomendado)
+O Vizin é publicado no GitHub (`micaelrauan/vizin`) e implantado na Hostinger como **Node.js Web App**. Não há Dockerfile; a Hostinger constrói a partir do código-fonte usando os scripts do `package.json`.
 
-1. Conecte o repositório ao [Vercel](https://vercel.com).
-2. Adicione as variáveis de ambiente no dashboard da Vercel.
-3. Faça o deploy automático a cada push.
+1. Conecte o repositório ao painel da Hostinger (Hospedagem > Node.js Web App > Importar do GitHub).
+2. Selecione a branch `main` e Node.js 22 LTS.
+3. Configure os comandos no painel da Hostinger:
+   - Instalação: `npm ci`
+   - Build: `npm run build`
+   - Inicialização: `npm run start`
+4. Defina as variáveis de ambiente no painel da Hostinger (valores reais do Supabase, sem aspas):
+   - `NEXT_PUBLIC_SUPABASE_URL` — URL do projeto Supabase (obrigatória)
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` ou `NEXT_PUBLIC_SUPABASE_ANON_KEY` — chave pública do Supabase (obrigatória; a publishable key tem preferência quando presente)
+   - `APP_URL` / `NEXT_PUBLIC_APP_URL` — URL pública de produção, usada nos redirecionamentos do Supabase Auth
+5. No Supabase Dashboard > Authentication > URL Configuration, adicione o domínio de produção em **Site URL** e em **Redirect URLs** (ex.: `https://seudominio.com.br/auth/callback`). Sem isso, links de recuperação de senha são rejeitados.
+6. O `npm run start` usa automaticamente a variável `PORT` fornecida pela Hostinger.
 
-### Docker
+### Variáveis de ambiente lidas pelo código
 
-```dockerfile
-FROM node:20
-WORKDIR /app
-COPY package*.json ./
-RUN npm install
-COPY . .
-RUN npm run build
-EXPOSE 3000
-CMD ["npm", "start"]
-```
+Conferidas com `grep process.env` no código do Vizin:
+
+| Variável | Onde é lida | Obrigatória |
+|----------|-------------|-------------|
+| `NEXT_PUBLIC_SUPABASE_URL` | `lib/supabase/client.ts`, `lib/supabase/server.ts` | Sim |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `lib/supabase/client.ts`, `lib/supabase/server.ts` | Sim (ou `NEXT_PUBLIC_SUPABASE_ANON_KEY`) |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `lib/supabase/client.ts`, `lib/supabase/server.ts` | Sim (ou `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`) |
+| `DISABLE_HMR` | `next.config.ts` (apenas desenvolvimento) | Não |
+
+`APP_URL` e `NEXT_PUBLIC_APP_URL` não são lidas pelo código desta versão; constam acima apenas pelo uso na configuração de redirect do Supabase Auth.
 
 ## 📄 Licença
 

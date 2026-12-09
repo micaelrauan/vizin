@@ -18,26 +18,9 @@ Projeto: **VIZIN** — Next.js 15 (App Router), React 19, TypeScript, Tailwind C
 
 ## 2. Configuração do GitHub
 
-O repositório ainda **não está inicializado com Git** neste ambiente local (não há `.git` nem remote configurado). A inicialização do repositório, o commit e o push **não foram executados** e dependem de sua autorização explícita.
+O repositório já está inicializado com Git (`.git` presente) na branch `main`, com remote `origin` apontando para `github.com/micaelrauan/vizin`. A criação do repositório no GitHub, commits, pushes, tags e releases são de responsabilidade do CTO — este assistente **não executa** `git push` nem qualquer operação de Git que altere o repositório remoto.
 
-Quando autorizado, execute:
-
-```bash
-# 1. Inicializar o repositório local (apenas uma vez)
-git init
-git add .
-git commit -m "chore: prepara projeto para deploy na Hostinger"
-
-# 2. Criar o repositório no GitHub (sem inicializar com README/license)
-#    e copiar a URL do remote (HTTPS ou SSH).
-
-# 3. Associar o remote
-git remote add origin <URL_DO_REPOSITORIO_GITHUB>
-
-# 4. Definir e enviar a branch principal
-git branch -M main
-git push -u origin main
-```
+Quando autorizado pelo CTO, o push na branch `main` dispara o deploy automático na Hostinger.
 
 **Regras de segurança (não ignorar):**
 - Nunca commitar `.env.local`, `.env`, `.npmrc` com tokens, `node_modules/`, `.next/` ou `coverage/`. Eles já estão no `.gitignore`.
@@ -50,7 +33,19 @@ Arquivos que NÃO devem ser versionados (já cobertos pelo `.gitignore`):
 - `node_modules/`
 - `.next/`
 - `.env*` (exceto `.env.example`, que é mantido via `!.env.example`)
-- `coverage/`, `*.log`, `.DS_Store`, `.icon-work/`
+- `coverage/`, `*.log`, `.DS_Store`, `.icon-work/`, `tsconfig.tsbuildinfo`
+
+---
+
+## 2.5 Aplicar as migrações do banco (Supabase)
+
+Após criar o projeto no Supabase Dashboard, aplique as migrações versionadas antes de colocar a aplicação em produção:
+
+- Com o Supabase CLI (recomendado): `npx supabase db push` — lê os arquivos de `supabase/migrations/` e aplica no projeto remoto na ordem numérica.
+- Sem o CLI: abra o **Editor SQL** do Supabase Dashboard e execute os arquivos SQL de `supabase/migrations/` na ordem (001 a 010).
+- Opcional: carregue dados iniciais com `npx supabase db seed` (`supabase/seed.sql`).
+
+Não pule este passo: sem as tabelas (ex.: `profiles`, `condominiums`, `invoices`) a aplicação não funciona em produção.
 
 ---
 
@@ -118,9 +113,9 @@ Defina no painel da Hostinger (Node.js Web App > Variáveis de ambiente), **sem 
 |----------|-------------|------------|
 | `NEXT_PUBLIC_SUPABASE_URL` | Sim | URL do projeto Supabase (`https://xxx.supabase.co`) |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Sim | Chave pública anônima do Supabase |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Não | Se o projeto Supabase fornecer, tem preferência sobre a anon key |
-| `NEXT_PUBLIC_APP_URL` | Não | URL pública de produção (ex.: `https://vizin.seudominio.com.br`) |
-| `APP_URL` | Não | Mesma URL acima (mantida por compatibilidade com README) |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Sim | Se o projeto Supabase fornecer, tem preferência sobre a anon key |
+| `NEXT_PUBLIC_APP_URL` | Não | URL pública de produção (convenção; não lida pelo código desta versão) |
+| `APP_URL` | Não | Mesma URL acima (convenção; não lida pelo código desta versão) |
 | `PORT` | Não | Fornecida automaticamente pela Hostinger (não definir manualmente) |
 
 **Regras:**
@@ -156,7 +151,7 @@ No Dashboard do Supabase > Authentication > URL Configuration:
   - `https://vizin.seudominio.com.br/auth/callback` (ou a rota de callback usada)
   - `http://localhost:3000` (para desenvolvimento local)
 
-Sem esses redirect URLs, o login/ cadastro com redirecionamento do Supabase Auth não funcionarão em produção. RLS (Row Level Security) deve continuar **habilitado** nas tabelas do Supabase — não desabilite políticas de segurança para facilitar o deploy.
+Sem esses redirect URLs, o login/cadastro com redirecionamento do Supabase Auth **não funcionarão em produção**, incluindo o link de recuperação/redefinição de senha enviado por e-mail, que é rejeitado. RLS (Row Level Security) deve continuar **habilitado** nas tabelas do Supabase — não desabilite políticas de segurança para facilitar o deploy.
 
 ---
 
