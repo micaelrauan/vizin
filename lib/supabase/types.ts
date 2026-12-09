@@ -49,6 +49,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       profiles: {
         Row: {
@@ -96,6 +97,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       spaces: {
         Row: {
@@ -128,6 +130,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       reservations: {
         Row: {
@@ -166,6 +169,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       notices: {
         Row: {
@@ -207,6 +211,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       notice_reads: {
         Row: {
@@ -227,6 +232,7 @@ export interface Database {
           profile_id?: string;
           read_at?: string;
         };
+        Relationships: [];
       };
       visitors: {
         Row: {
@@ -241,6 +247,7 @@ export interface Database {
           status: string;
           access_code: string;
           type: string;
+          apartment: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -256,6 +263,7 @@ export interface Database {
           status?: string;
           access_code?: string;
           type?: string;
+          apartment?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -271,9 +279,11 @@ export interface Database {
           status?: string;
           access_code?: string;
           type?: string;
+          apartment?: string | null;
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       occurrences: {
         Row: {
@@ -286,6 +296,9 @@ export interface Database {
           description: string;
           status: string;
           admin_note: string | null;
+          images: string[] | null;
+          updated_by: string | null;
+          updated_at_label: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -299,6 +312,9 @@ export interface Database {
           description: string;
           status?: string;
           admin_note?: string | null;
+          images?: string[] | null;
+          updated_by?: string | null;
+          updated_at_label?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -312,9 +328,13 @@ export interface Database {
           description?: string;
           status?: string;
           admin_note?: string | null;
+          images?: string[] | null;
+          updated_by?: string | null;
+          updated_at_label?: string | null;
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       packages: {
         Row: {
@@ -359,6 +379,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       invoices: {
         Row: {
@@ -372,6 +393,10 @@ export interface Database {
           paid_date_label: string | null;
           barcode: string | null;
           pix_code: string | null;
+          payment_confirmed_at: string | null;
+          payment_method: string | null;
+          payment_reference: string | null;
+          confirmed_by: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -386,6 +411,10 @@ export interface Database {
           paid_date_label?: string | null;
           barcode?: string | null;
           pix_code?: string | null;
+          payment_confirmed_at?: string | null;
+          payment_method?: string | null;
+          payment_reference?: string | null;
+          confirmed_by?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -400,9 +429,14 @@ export interface Database {
           paid_date_label?: string | null;
           barcode?: string | null;
           pix_code?: string | null;
+          payment_confirmed_at?: string | null;
+          payment_method?: string | null;
+          payment_reference?: string | null;
+          confirmed_by?: string | null;
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       notification_prefs: {
         Row: {
@@ -435,6 +469,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       privacy_prefs: {
         Row: {
@@ -464,6 +499,40 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
+      };
+      audit_log: {
+        Row: {
+          id: string;
+          condominium_id: string | null;
+          profile_id: string | null;
+          action: string;
+          entity_type: string;
+          entity_id: string | null;
+          details: Json;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          condominium_id?: string | null;
+          profile_id?: string | null;
+          action: string;
+          entity_type: string;
+          entity_id?: string | null;
+          details?: Json;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          condominium_id?: string | null;
+          profile_id?: string | null;
+          action?: string;
+          entity_type?: string;
+          entity_id?: string | null;
+          details?: Json;
+          created_at?: string;
+        };
+        Relationships: [];
       };
     };
     Views: {

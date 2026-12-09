@@ -1,12 +1,14 @@
 'use client';
 
 import { createBrowserClient } from '@supabase/ssr';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Database } from './types';
 
-let supabase: ReturnType<typeof createBrowserClient> | null = null;
+let supabase: SupabaseClient<Database> | null = null;
 
 export function getSupabaseBrowserClient() {
   if (!supabase) {
-    supabase = createBrowserClient(
+    supabase = createBrowserClient<Database>(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
         process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!

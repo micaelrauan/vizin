@@ -3,6 +3,56 @@
 import { createClient } from '@/lib/supabase/client';
 
 /* ------------------------------------------------------------------ */
+/* Helpers                                                            */
+/* ------------------------------------------------------------------ */
+
+// Alfabeto usado nos códigos de acesso (maiúsculas + dígitos).
+const ALFABETO = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+// Código de violação de UNIQUE no Postgres.
+const ERRO_UNICO = '23505';
+
+/**
+ * Gera um código de acesso criptograficamente seguro.
+ * Ex.: gerarCodigo('VZ-', 8)  ->  VZ-4X9K2P7M
+ */
+function gerarCodigo(prefixo: string, tamanho: number): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(tamanho));
+  let codigo = prefixo;
+  for (let i = 0; i < tamanho; i++) {
+    codigo += ALFABETO[bytes[i] % ALFABETO.length];
+  }
+  return codigo;
+}
+
+/**
+ * Insere repetindo enquanto houver colisão de UNIQUE (código duplicado).
+ * Erros que não sejam de unicidade são lançados imediatamente.
+ */
+async function tentarInserirComRepeticao(
+  operacao: () => any,
+  tentativasMaximas = 5
+): Promise<{ data: any; error: any }> {
+  let ultimoErro: any = null;
+  for (let i = 0; i < tentativasMaximas; i++) {
+    const resposta = await operacao();
+    const { data, error } = resposta;
+    if (!error) return { data, error: null };
+    ultimoErro = error;
+    if (error?.code !== ERRO_UNICO) throw error;
+  }
+  throw ultimoErro;
+}
+
+/**
+ * Máscara LGPD para CPF/documento: mostra só os 3 primeiros dígitos.
+ * Ex.: 123.456.789-00  ->  123***
+ */
+function mascararDocumento(documento: string): string {
+  if (!documento) return '***';
+  return documento.slice(0, 3) + '***';
+}
+
+/* ------------------------------------------------------------------ */
 /* Auth                                                               */
 /* ------------------------------------------------------------------ */
 
@@ -81,16 +131,69 @@ export async function getProfile(userId: string): Promise<any | null> {
   return data;
 }
 
-export async function updateProfile(patch: any) {
+/**
+ * Retorna o nome do condomínio do usuário autenticado.
+ * Usado pelo frontend para exibir o nome real do condomínio.
+ */
+export async function getMyCondominium(): Promise<{ name: string } | null> {
   const supabase = createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return null;
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('condominium_id')
+    .eq('id', user.id)
+    .maybeSingle();
+  if (!profile?.condominium_id) return null;
+
+  const { data: condominium } = await supabase
+    .from('condominiums')
+    .select('name')
+    .eq('id', profile.condominium_id)
+    .maybeSingle();
+  if (!condominium) return null;
+
+  return { name: condominium.name };
+}
+
+type ProfilePatch = {
+  name?: string;
+  short_name?: string;
+  phone?: string;
+  block?: string;
+  apartment?: string;
+  cpf?: string;
+  // email é aceito por compatibilidade com o caller, mas NÃO é gravado na
+  // tabela profiles: o e-mail de login não pode ser alterado pelo perfil
+  // (desincroniza do auth). Use updateProfileEmail para trocar o e-mail.
+  email?: string;
+};
+
+export async function updateProfile(patch: { id: string } & ProfilePatch) {
+  const supabase = createClient();
+  const { id, email, ...campos } = patch; // email é intencionalmente ignorado
   const { data, error } = await supabase
     .from('profiles')
-    .update(patch)
-    .eq('id', patch.id)
+    .update(campos)
+    .eq('id', id)
     .select()
     .single();
   if (error) throw error;
   return data;
+}
+
+/**
+ * Altera o e-mail de login do usuário autenticado via Supabase Auth.
+ * Mantém profiles.email sincronizado com a conta de auth.
+ */
+export async function updateProfileEmail(email: string) {
+  const supabase = createClient();
+  const { error } = await supabase.auth.updateUser({ email });
+  if (error) throw error;
 }
 
 /**
@@ -142,12 +245,29 @@ export async function resetPassword(email: string) {
 
 export async function listNotices(): Promise<any[]> {
   const supabase = createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
   const { data, error } = await supabase
     .from('notices')
     .select('*')
     .order('published_at', { ascending: false });
   if (error) throw error;
-  return data || [];
+
+  const notices = data || [];
+  if (!user) {
+    return notices.map((n: any) => ({ ...n, read: false }));
+  }
+
+  const { data: reads } = await supabase
+    .from('notice_reads')
+    .select('notice_id')
+    .eq('profile_id', user.id);
+  const lidas = new Set((reads || []).map((r: any) => r.notice_id));
+
+  return notices.map((n: any) => ({ ...n, read: lidas.has(n.id) }));
 }
 
 export async function publishNotice(payload: {
@@ -158,6 +278,24 @@ export async function publishNotice(payload: {
   important?: boolean;
 }) {
   const supabase = createClient();
+
+  const {
+    data: { user: authUser },
+  } = await supabase.auth.getUser();
+  if (!authUser) {
+    throw new Error('Usuário não autenticado.');
+  }
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('condominium_id')
+    .eq('id', authUser.id)
+    .single();
+
+  if (!profile?.condominium_id) {
+    throw new Error('Perfil do usuário não encontrado ou sem condomínio.');
+  }
+
   const { data, error } = await supabase
     .from('notices')
     .insert([
@@ -167,6 +305,8 @@ export async function publishNotice(payload: {
         summary: payload.summary,
         full_text: payload.fullText || payload.summary,
         important: payload.important || false,
+        condominium_id: profile.condominium_id,
+        author_id: authUser.id,
       },
     ])
     .select()
@@ -195,12 +335,32 @@ export async function markNoticeRead(noticeId: string, profileId: string) {
 
 export async function listVisitors(): Promise<any[]> {
   const supabase = createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  let ehStaff = false;
+  if (user) {
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .maybeSingle();
+    ehStaff = profile?.role === 'Portaria' || profile?.role === 'Síndico';
+  }
+
   const { data, error } = await supabase
     .from('visitors')
     .select('*')
     .order('created_at', { ascending: false });
   if (error) throw error;
-  return data || [];
+
+  // LGPD: CPF/documento completo só para portaria e síndico.
+  return (data || []).map((v: any) => ({
+    ...v,
+    document: ehStaff ? v.document : mascararDocumento(v.document),
+  }));
 }
 
 export async function addVisitor(payload: {
@@ -228,30 +388,33 @@ export async function addVisitor(payload: {
     .eq('id', authUser.id)
     .single();
 
-  if (!profile) {
-    throw new Error('Perfil do usuário não encontrado.');
+  if (!profile || !profile.condominium_id) {
+    throw new Error('Perfil do usuário não encontrado ou sem condomínio.');
   }
 
-  const accessCode = `VZ-${Math.floor(1000 + Math.random() * 9000)}`;
+  const accessCode = gerarCodigo('VZ-', 8);
+  const condominiumId = profile.condominium_id;
 
-  const { data, error } = await supabase
-    .from('visitors')
-    .insert([
-      {
-        name: payload.name,
-        document: payload.document,
-        visit_date: payload.visitDate,
-        expected_time: payload.expectedTime,
-        status: 'Aguardando',
-        access_code: accessCode.toUpperCase(),
-        type: 'visitor',
-        condominium_id: profile.condominium_id,
-        resident_id: payload.residentId || authUser.id,
-        apartment: payload.apartment || profile.apartment,
-      },
-    ])
-    .select()
-    .single();
+  const { data, error } = await tentarInserirComRepeticao(() =>
+    supabase
+      .from('visitors')
+      .insert([
+        {
+          name: payload.name,
+          document: payload.document,
+          visit_date: payload.visitDate,
+          expected_time: payload.expectedTime,
+          status: 'Aguardando',
+          access_code: accessCode,
+          type: 'visitor',
+          condominium_id: condominiumId,
+          resident_id: payload.residentId || authUser.id,
+          apartment: payload.apartment || profile.apartment,
+        },
+      ])
+      .select()
+      .single()
+  );
   if (error) throw error;
   return data;
 }
@@ -308,12 +471,26 @@ export async function cancelVisitor(id: string) {
 
 export async function listReservations(): Promise<any[]> {
   const supabase = createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
   const { data, error } = await supabase
     .from('reservations')
-    .select('*, spaces(*)')
+    .select('*, spaces(*), resident:profiles(name, apartment)')
     .order('created_at', { ascending: false });
   if (error) throw error;
-  return data || [];
+
+  return (data || []).map((r: any) => {
+    const profile = Array.isArray(r.resident) ? r.resident[0] : r.resident;
+    return {
+      ...r,
+      residentName: profile?.name || 'Morador',
+      apartment: profile?.apartment,
+      isOwn: r.resident_id === (user?.id ?? null),
+    };
+  });
 }
 
 export async function createReservation(payload: {
@@ -378,8 +555,8 @@ export async function createReservation(payload: {
     .eq('id', authUser.id)
     .single();
 
-  if (!profile) {
-    throw new Error('Perfil do usuário não encontrado.');
+  if (!profile || !profile.condominium_id) {
+    throw new Error('Perfil do usuário não encontrado ou sem condomínio.');
   }
 
   const { data, error } = await supabase
@@ -474,29 +651,32 @@ export async function addOccurrence(payload: {
     .eq('id', authUser.id)
     .single();
 
-  if (!profile) {
-    throw new Error('Perfil do usuário não encontrado.');
+  if (!profile || !profile.condominium_id) {
+    throw new Error('Perfil do usuário não encontrado ou sem condomínio.');
   }
 
-  const code = `#O-${Math.floor(1000 + Math.random() * 9000)}`;
+  const code = gerarCodigo('#O-', 8);
   const title = payload.description.split(/[.!?]/)[0]?.slice(0, 38) || `Solicitação de ${payload.category}`;
-  const { data, error } = await supabase
-    .from('occurrences')
-    .insert([
-      {
-        code,
-        title,
-        category: payload.category,
-        description: payload.description,
-        status: 'Em análise',
-        images: payload.images,
-        admin_note: 'Recebido pela administração. Aguardando triagem do síndico.',
-        condominium_id: profile.condominium_id,
-        resident_id: authUser.id,
-      },
-    ])
-    .select()
-    .single();
+  const condominiumId = profile.condominium_id;
+  const { data, error } = await tentarInserirComRepeticao(() =>
+    supabase
+      .from('occurrences')
+      .insert([
+        {
+          code,
+          title,
+          category: payload.category,
+          description: payload.description,
+          status: 'Em análise',
+          images: payload.images,
+          admin_note: 'Recebido pela administração. Aguardando triagem do síndico.',
+          condominium_id: condominiumId,
+          resident_id: authUser.id,
+        },
+      ])
+      .select()
+      .single()
+  );
   if (error) throw error;
   return data;
 }
@@ -577,29 +757,36 @@ export async function addPackage(payload: {
     .eq('id', authUser.id)
     .single();
 
-  if (!profile || (profile.role !== 'Portaria' && profile.role !== 'Síndico')) {
-    throw new Error('Apenas a portaria ou síndico podem registrar encomendas.');
+  if (
+    !profile ||
+    !profile.condominium_id ||
+    (profile.role !== 'Portaria' && profile.role !== 'Síndico')
+  ) {
+    throw new Error('Perfil do usuário não encontrado ou sem condomínio.');
   }
 
   const prefix = payload.carrier.replace(/[^a-zA-Z]/g, '').slice(0, 3).toUpperCase().padEnd(3, 'X');
-  const pickupCode = `${prefix}-${Math.floor(100 + Math.random() * 900)}`;
+  const pickupCode = `${prefix}-${gerarCodigo('', 8)}`;
+  const condominiumId = profile.condominium_id;
 
-  const { data, error } = await supabase
-    .from('packages')
-    .insert([
-      {
-        title: payload.title || `Pacote — ${payload.carrier}`,
-        carrier: payload.carrier,
-        recipient: payload.recipient,
-        apartment: payload.apartment,
-        status: 'Aguardando',
-        pickup_code: pickupCode,
-        condominium_id: profile.condominium_id,
-        resident_id: payload.residentId || null,
-      },
-    ])
-    .select()
-    .single();
+  const { data, error } = await tentarInserirComRepeticao(() =>
+    supabase
+      .from('packages')
+      .insert([
+        {
+          title: payload.title || `Pacote — ${payload.carrier}`,
+          carrier: payload.carrier,
+          recipient: payload.recipient,
+          apartment: payload.apartment,
+          status: 'Aguardando',
+          pickup_code: pickupCode,
+          condominium_id: condominiumId,
+          resident_id: payload.residentId || null,
+        },
+      ])
+      .select()
+      .single()
+  );
   if (error) throw error;
   return data;
 }
