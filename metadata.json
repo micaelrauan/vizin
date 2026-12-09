@@ -1,6 +1,0 @@
-{
-  "name": "VIZIN",
-  "description": "Seu condomínio. Sua comunidade. Tudo conectado. Comunicação clara entre moradores, síndico e portaria.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
