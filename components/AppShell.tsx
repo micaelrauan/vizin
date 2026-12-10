@@ -269,7 +269,7 @@ export function AppShell() {
 
       {/* Main Content Area */}
       <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
-        <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 pt-4 sm:pt-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:py-9">
+        <main className="flex-1 w-full max-w-6xl px-4 sm:px-6 lg:px-10 pt-4 sm:pt-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:py-9">
           {/* Mobile Inline Back Bar for subpages accessible from Home quick actions */}
           {isSubPage && (
             <div className="lg:hidden mb-2 -ml-1.5">
@@ -298,10 +298,10 @@ export function AppShell() {
         </main>
       </div>
 
-      {/* Mobile Fixed Bottom Navigation (5 Tabs matching PDF) */}
+      {/* Mobile Fixed Bottom Navigation (6 tabs) */}
       <nav
         aria-label="Navegação inferior"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E5EBE6] px-1.5 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] flex items-center overflow-x-auto snap-x snap-mandatory"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E5EBE6] px-1 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] flex items-center overflow-x-auto snap-x snap-mandatory"
       >
         {mobileTabs.map((tab) => {
           const Icon = tab.icon;
