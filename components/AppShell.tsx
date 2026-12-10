@@ -211,7 +211,7 @@ export function AppShell() {
                   key={item.id}
                   type="button"
                   onClick={() => setActiveRoute(item.id)}
-                  className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-3 text-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-3 text-sm transition-colors cursor-pointer whitespace-nowrap ${
                     isActive
                       ? 'bg-[#E8F3EC] text-[#174D3A] font-bold ring-1 ring-[#35A879]/35'
                       : 'text-[#78847C] hover:bg-[#F7F9F7] hover:text-[#202923] font-medium'
@@ -301,7 +301,7 @@ export function AppShell() {
       {/* Mobile Fixed Bottom Navigation (5 Tabs matching PDF) */}
       <nav
         aria-label="Navegação inferior"
-        className={`lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E5EBE6] px-1.5 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] grid grid-cols-${mobileTabs.length} items-center`}
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E5EBE6] px-1.5 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] flex items-center overflow-x-auto snap-x snap-mandatory"
       >
         {mobileTabs.map((tab) => {
           const Icon = tab.icon;
@@ -312,7 +312,7 @@ export function AppShell() {
               key={tab.id}
               type="button"
               onClick={() => setActiveRoute(tab.id)}
-              className="min-w-0 min-h-[48px] px-0.5 flex flex-col items-center justify-center gap-0.5 cursor-pointer"
+              className="snap-start min-w-0 min-h-[48px] px-1 flex flex-col items-center justify-center gap-0.5 cursor-pointer whitespace-nowrap"
             >
               <span
                 className={`px-2.5 sm:px-3.5 py-1 rounded-full transition-colors ${
