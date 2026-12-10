@@ -89,7 +89,7 @@ interface VizinSupabaseContextValue {
   signup: (data: any) => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
   logout: () => Promise<void>;
-  // switchRole restrito: apenas permite voltar para 'Moradora' via UI.
+  // switchRole restrito: apenas permite voltar para 'Morador(a)' via UI.
   // Para Portaria ou Síndico, requer procedimento administrativo autorizado.
   switchRole: (role: UserRole) => Promise<void>;
   updateUserProfile: (patch: Partial<ResidentUser>) => Promise<void>;
@@ -131,7 +131,7 @@ export function VizinSupabaseProvider({ children }: { children: React.ReactNode 
     condominium: '',
     block: '',
     apartment: '',
-    role: 'Moradora',
+    role: 'Morador(a)',
   };
 
   const [user, setUser] = useState<ResidentUser>(defaultUser);
@@ -164,7 +164,7 @@ export function VizinSupabaseProvider({ children }: { children: React.ReactNode 
   const mapRole = (role: string): UserRole => {
     if (role === 'Síndico') return 'Síndico';
     if (role === 'Portaria') return 'Portaria';
-    return 'Moradora';
+    return 'Morador(a)';
   };
 
   const mapProfileToUser = (profile: any): ResidentUser => ({
@@ -384,7 +384,7 @@ export function VizinSupabaseProvider({ children }: { children: React.ReactNode 
 
   const handleLogin = useCallback(async (email: string, password: string) => {
     // O role NÃO é passado como parâmetro confiável.
-    // O role vem do banco de dados (trigger handle_new_user cria sempre como 'Moradora').
+    // O role vem do banco de dados (trigger handle_new_user cria sempre como 'Morador(a)').
     await signIn(email, password);
   }, []);
 
@@ -425,9 +425,9 @@ export function VizinSupabaseProvider({ children }: { children: React.ReactNode 
 
     // Regras de negócio:
     // 1. Apenas o próprio usuário pode alterar seu role
-    // 2. Apenas 'Moradora' pode ser selecionado via UI
+    // 2. Apenas 'Morador(a)' pode ser selecionado via UI
     // 3. Para Portaria ou Síndico, requer procedimento administrativo autorizado
-    if (role !== 'Moradora') {
+    if (role !== 'Morador(a)') {
       showToast('A alteração para Portaria ou Síndico requer procedimento administrativo autorizado.');
       return;
     }

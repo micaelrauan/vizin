@@ -37,7 +37,7 @@ BEGIN
     COALESCE(NEW.raw_user_meta_data->>'name', 'Novo Usuário'),
     COALESCE(NEW.raw_user_meta_data->>'short_name', split_part(NEW.email, '@', 1)),
     NEW.email,
-    'Moradora',
+    'Morador(a)',
     v_condominium_id,
     NOW(),
     NOW()
@@ -75,4 +75,4 @@ CREATE POLICY "profiles_insert_own"
 -- Comentário documentando a correção
 -- ============================================
 
-COMMENT ON FUNCTION handle_new_user() IS 'Cria automaticamente o profile do usuário após cadastro no Auth. Role sempre Moradora. SECURITY DEFINER para contornar RLS.';
+COMMENT ON FUNCTION handle_new_user() IS 'Cria automaticamente o profile do usuário após cadastro no Auth. Role sempre Morador(a). SECURITY DEFINER para contornar RLS.';

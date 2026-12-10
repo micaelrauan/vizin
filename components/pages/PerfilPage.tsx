@@ -128,7 +128,7 @@ export function PerfilPage() {
                 {user.role}
               </span>
               <span className="text-xs text-[#78847C] ml-2">
-                {user.role === 'Moradora' && (
+                {user.role === 'Morador(a)' && (
                   <>
                     (definido pela administração)
                   </>

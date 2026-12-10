@@ -1,4 +1,4 @@
-export type UserRole = 'Moradora' | 'Portaria' | 'Síndico';
+export type UserRole = 'Morador(a)' | 'Portaria' | 'Síndico';
 
 export type AppRoute =
   | 'inicio'

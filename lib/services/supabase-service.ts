@@ -98,7 +98,7 @@ export async function signUp({
         condominium,
         block,
         apartment,
-        // O role NÃO é definido aqui. O trigger handle_new_user cria sempre como 'Moradora'.
+        // O role NÃO é definido aqui. O trigger handle_new_user cria sempre como 'Morador(a)'.
         // A alteração de role para Portaria ou Síndico deve ser feita por procedimento administrativo autorizado,
         // não via cadastro público.
       },
@@ -199,12 +199,12 @@ export async function updateProfileEmail(email: string) {
 /**
  * Altera o role de um perfil.
  * Regras de negócio: apenas o próprio usuário pode alterar seu role,
- * e apenas para 'Moradora'. Para Portaria ou Síndico, é necessário
+ * e apenas para 'Morador(a)'. Para Portaria ou Síndico, é necessário
  * procedimento administrativo autorizado (não via UI pública).
  */
 export async function updateProfileRole(
   profileId: string,
-  role: 'Moradora' | 'Portaria' | 'Síndico',
+  role: 'Morador(a)' | 'Portaria' | 'Síndico',
   currentUserId: string
 ) {
   const supabase = createClient();
@@ -214,8 +214,8 @@ export async function updateProfileRole(
     throw new Error('Não é permitido alterar o role de outro usuário.');
   }
 
-  // Apenas permitir alterar para 'Moradora' via UI. Para Portaria/Síndico, requer autorização administrativa.
-  if (role !== 'Moradora') {
+  // Apenas permitir alterar para 'Morador(a)' via UI. Para Portaria/Síndico, requer autorização administrativa.
+  if (role !== 'Morador(a)') {
     throw new Error(
       'A alteração para Portaria ou Síndico requer procedimento administrativo autorizado.'
     );

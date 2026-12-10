@@ -30,7 +30,7 @@ CREATE TABLE profiles (
   phone TEXT,
   block TEXT,
   apartment TEXT,
-  role TEXT NOT NULL DEFAULT 'Moradora' CHECK (role IN ('Moradora', 'Portaria', 'Síndico')),
+  role TEXT NOT NULL DEFAULT 'Morador(a)' CHECK (role IN ('Morador(a)', 'Portaria', 'Síndico')),
   avatar_url TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -74,7 +74,7 @@ BEGIN
     COALESCE(NEW.raw_user_meta_data->>'name', 'Novo Usuário'),
     COALESCE(NEW.raw_user_meta_data->>'short_name', split_part(NEW.email, '@', 1)),
     NEW.email,
-    'Moradora',
+    'Morador(a)',
     (SELECT id FROM condominiums LIMIT 1)
   );
   RETURN NEW;

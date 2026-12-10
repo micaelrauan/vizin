@@ -56,7 +56,7 @@ CREATE TRIGGER trg_block_profile_role_condominium_change
 -- 5. handle_new_user recriado (P1)
 -- Persiste cpf, phone, block, apartment de raw_user_meta_data;
 -- resolve condominium_id pelo nome enviado (fallback ORDER BY created_at LIMIT 1);
--- role sempre 'Moradora'.
+-- role sempre 'Morador(a)'.
 -- ============================================
 CREATE OR REPLACE FUNCTION handle_new_user()
 RETURNS TRIGGER AS $$
@@ -118,7 +118,7 @@ BEGIN
     NEW.raw_user_meta_data->>'phone',
     NEW.raw_user_meta_data->>'block',
     NEW.raw_user_meta_data->>'apartment',
-    'Moradora',
+    'Morador(a)',
     v_condominium_id,
     NOW(),
     NOW()

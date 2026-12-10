@@ -28,7 +28,7 @@ export function EncomendasPage() {
   const pendingCount = packages.filter((p) => p.status === 'Aguardando').length;
 
   const filtered = packages.filter((p) => {
-    // Moradora vê apenas suas próprias encomendas (por apartment ou resident_id)
+    // Morador(a) vê apenas suas próprias encomendas (por apartment ou resident_id)
     if (!isStaff && p.apartment !== user.apartment) {
       return false;
     }

@@ -72,9 +72,9 @@ BEGIN
     )
     VALUES (
       '33333333-3333-3333-3333-333333333333',
-      'Moradora Exemplo', 'Moradora', 'moradora@residencialjardim.com.br',
+      'Morador(a) Exemplo', 'Morador(a)', 'morador@residencialjardim.com.br',
       NULL, NULL, NULL, NULL,
-      'Moradora', '11111111-1111-1111-1111-111111111111',
+      'Morador(a)', '11111111-1111-1111-1111-111111111111',
       NOW(), NOW()
     )
     ON CONFLICT (id) DO NOTHING;
